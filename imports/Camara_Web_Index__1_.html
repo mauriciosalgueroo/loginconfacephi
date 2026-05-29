@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso a la Cámara</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .contenedor {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 400px;
+        }
+        video, #fotoCapturada {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background-color: #222;
+            margin-bottom: 15px;
+            transform: scaleX(-1);
+        }
+        .acciones {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #0056b3; }
+        #btnCapturar { background-color: #dc3545; }
+        #btnCapturar:hover { background-color: #b02a37; }
+        #btnContinuar { background-color: #28a745; }
+        #btnContinuar:hover { background-color: #1e7e34; }
+        .oculto { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <h2>Mi Cámara Web</h2>
+
+        <!-- Vista en vivo -->
+        <video id="vistaCamara" autoplay playsinline></video>
+        <canvas id="canvas" class="oculto"></canvas>
+
+        <!-- Vista de foto capturada -->
+        <img id="fotoCapturada" class="oculto" alt="Foto capturada">
+
+        <div class="acciones">
+            <button id="btnEncender">Encender Cámara</button>
+            <button id="btnCapturar" class="oculto">Capturar Foto</button>
+            <button id="btnContinuar" class="oculto">Continuar</button>
+            <button id="btnReintentar" class="oculto">Tomar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const video         = document.getElementById('vistaCamara');
+        const canvas        = document.getElementById('canvas');
+        const foto          = document.getElementById('fotoCapturada');
+        const btnEncender   = document.getElementById('btnEncender');
+        const btnCapturar   = document.getElementById('btnCapturar');
+        const btnContinuar  = document.getElementById('btnContinuar');
+        const btnReintentar = document.getElementById('btnReintentar');
+
+        let stream = null;
+
+        async function encenderCamara() {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "user" },
+                audio: false
+            });
+            video.srcObject = stream;
+            mostrarVista('camara');
+        }
+
+        function capturarFoto() {
+            canvas.width  = video.videoWidth;
+            canvas.height = video.videoHeight;
+            // Dibuja el frame con espejo para que coincida con lo que ve el usuario
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0);
+            foto.src = canvas.toDataURL('image/png');
+            mostrarVista('foto');
+        }
+
+        function mostrarVista(vista) {
+            const esCamara = vista === 'camara';
+            video.classList.toggle('oculto', !esCamara);
+            btnCapturar.classList.toggle('oculto', !esCamara);
+            btnEncender.classList.add('oculto');
+
+            foto.classList.toggle('oculto', esCamara);
+            btnContinuar.classList.toggle('oculto', esCamara);
+            btnReintentar.classList.toggle('oculto', esCamara);
+        }
+
+        btnEncender.addEventListener('click', async () => {
+            try {
+                await encenderCamara();
+            } catch {
+                alert("No se pudo acceder a la cámara. Asegúrate de dar los permisos correspondientes.");
+            }
+        });
+
+        btnCapturar.addEventListener('click', capturarFoto);
+        btnContinuar.addEventListener('click', () => mostrarVista('camara'));
+        btnReintentar.addEventListener('click', () => mostrarVista('camara'));
+    </script>
+
+</body>
+</html>
