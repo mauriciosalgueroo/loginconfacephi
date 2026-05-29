@@ -21,6 +21,11 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('splash');
   const [username, setUsername] = useState('');
 
+  // Efecto para debuggear: te avisará en consola cada vez que cambies de pantalla
+  useEffect(() => {
+    console.log('📍 Pantalla actual:', currentScreen);
+  }, [currentScreen]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setCurrentScreen('login');
